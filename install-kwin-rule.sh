@@ -32,7 +32,7 @@ SCRIPT_DEST="$HOME/.local/share/kwin/scripts/$SCRIPT_ID"
 command -v kwriteconfig6 >/dev/null || { echo "kwriteconfig6 not found (KDE Plasma 6 required)"; exit 1; }
 
 # --- Discover the Waveshare geometry (falls back to 1024x600 @ 2048,0) -------
-read -r X Y W H < <(kscreen-doctor --json 2>/dev/null | python3 - "$OUTPUT" <<'PY'
+read -r X Y W H < <(kscreen-doctor --json 2>/dev/null | python3 -c '
 import json, sys
 name = sys.argv[1]
 try:
@@ -46,7 +46,7 @@ for o in outs:
         break
 else:
     print(2048, 0, 1024, 600)
-PY
+' "$OUTPUT"
 )
 echo "[kwin] Waveshare '$OUTPUT' @ ${X},${Y} ${W}x${H}; kiosk match '$PANEL_MATCH'"
 
@@ -92,7 +92,6 @@ kwriteconfig6 --file kwinrulesrc --group "$GROUP_KIOSK" --key screenrule --delet
 
 # --- KWin script: keep other windows off the Waveshare ----------------------
 echo "[kwin] installing containment script -> $SCRIPT_DEST"
-rm -rf "$SCRIPT_DEST"
 mkdir -p "$SCRIPT_DEST/contents/code"
 cp -f "$SCRIPT_SRC/metadata.json" "$SCRIPT_DEST/metadata.json"
 sed -e "s/@PANEL_OUTPUT@/$OUTPUT/g" -e "s/@PANEL_MATCH@/$PANEL_MATCH/g" \

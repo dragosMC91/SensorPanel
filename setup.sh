@@ -70,8 +70,13 @@ cp -f "$HERE/sensor-panel-kiosk-update.path" "$HERE/sensor-panel-kiosk-update.se
 # place two kiosks would open on login.
 rm -f "$HOME/.config/autostart/sensor-panel-kiosk.desktop"
 systemctl --user daemon-reload
-systemctl --user enable sensor-panel-kiosk.service sensor-panel-kiosk-update.path
-systemctl --user start sensor-panel-kiosk-update.path
+systemctl --user enable sensor-panel-kiosk.service
+# Respect an existing per-user renderer choice on subsequent setup runs.
+if [[ " $(systemctl --user show sensor-panel-kiosk.service -p Environment --value) " == *" PANEL_RENDERER=native "* ]]; then
+  systemctl --user disable --now sensor-panel-kiosk-update.path
+else
+  systemctl --user enable --now sensor-panel-kiosk-update.path
+fi
 echo "Kiosk service enabled (ExecStart=$HERE/launch-kiosk.sh); it starts with the desktop session."
 
 say "Done"

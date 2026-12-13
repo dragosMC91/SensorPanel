@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Native Pulse Sensor Panel
+Exec=/usr/bin/systemctl --user start sensor-panel-kiosk.service
+Icon=utilities-system-monitor
+NoDisplay=true

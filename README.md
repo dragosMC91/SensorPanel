@@ -3,7 +3,9 @@
 A hardware sensor panel rendered as an HTML page in Chrome kiosk mode on a
 Waveshare 7″ 1024×600 secondary display. Recreates the old Windows
 InfoPanel + HWiNFO setup with a small Python collector reading real Linux
-sensors and pushing them to the browser once per second.
+sensors and pushing them to the browser once per second. An optional
+[native Pulse viewer](#native-pulse) uses the same readings with a smaller
+memory footprint.
 
 ![All nine panel designs side by side on the comparison page](docs/designs.gif)
 
@@ -77,7 +79,7 @@ desktop session. Open it now without logging out:
 systemctl --user start sensor-panel-kiosk   # full-screen on the Waveshare (HDMI-A-1)
 ```
 
-If the browser crashes or is OOM-killed, systemd restarts it within a few
+If the kiosk crashes or is OOM-killed, systemd restarts it within a few
 seconds. When a package upgrade replaces the Chrome binary,
 `sensor-panel-kiosk-update.path` restarts the kiosk on the new version 30 s
 later; a Chrome left running across its own upgrade can fail to open new
@@ -88,7 +90,8 @@ To close it: `Alt+F4`, `pkill -f sensor-panel-chrome`, or
 `systemctl --user stop sensor-panel-kiosk`. A clean exit like these is left
 closed; it comes back on the next login or `start`.
 
-The kiosk opens the **Pulse** design (`designs/pulse/`) by default. To show the
+The default Chrome kiosk opens **Pulse** (`designs/pulse/`). For lower RAM
+usage, see [Native Pulse](#native-pulse). To show the
 original panel or another design, set `PANEL_URL` for the service:
 
 ```bash
@@ -111,12 +114,129 @@ full memory or a nearly full drive raise an alert, and a panel outlines amber
 or red only once the condition has held for two readings. It then stays
 outlined for five readings after the condition clears.
 
-Pulse is built to cost almost nothing around the clock. Chrome draws frames
+Pulse limits repaints to keep CPU usage low. Chrome draws frames
 only while something animates, so nothing animates between readings: numbers,
 colours, dots and charts all snap once per second. The fan is the one
 exception, a stepped compositor-only rotation (~15 frames/s) that runs only
 while the real fan spins. `launch-kiosk.sh` also turns off extensions, sync
 and background networking.
+
+### Native Pulse
+
+Chrome remains the default. The optional PyQt6 viewer draws Pulse with
+QPainter. It backfills the charts from `/history`, listens to `/stream` and
+falls back to `/metrics` between reconnects. Both viewers can share the same
+collector. No additional hardware reads are needed.
+
+![Native Pulse with two minutes of sensor history](docs/native-pulse.png)
+
+#### Preview in a window
+
+Use the normal [quick start](#quick-start) to set up the collector and
+kiosk first. On CachyOS or Arch with KDE Wayland, install the optional Qt
+packages and run the viewer from this checkout.
+
+```bash
+sudo pacman -S --needed python-pyqt6 qt6-base
+cd ~/Documents/sensor-panel
+python3 -m native_pulse
+```
+
+This opens a normal window alongside the existing kiosk. Close the window
+when finished. To use another collector, add `--origin http://127.0.0.1:8777`
+with the appropriate host and port.
+
+#### Use native Pulse at login on this PC
+
+The following commands select the renderer for your **systemd user service**
+on this machine. They preserve the Chrome profile and other service overrides.
+The kiosk starts when you log into Plasma after boot. It needs a graphical
+session to draw the window.
+
+From the checkout, refresh the KWin placement script if upgrading an
+existing installation. The hidden desktop entry lets KDE identify the
+viewer without creating another autostart item.
+
+```bash
+./install-kwin-rule.sh
+install -Dm644 native_pulse/chrome-localhost-pulse.desktop \
+  ~/.local/share/applications/chrome-localhost-pulse.desktop
+systemctl --user edit --stdin --drop-in=90-renderer.conf sensor-panel-kiosk.service <<'EOF'
+[Unit]
+Description=Sensor panel kiosk (native Pulse on the Waveshare)
+
+[Service]
+Environment=PANEL_RENDERER=native
+Environment=PANEL_OUTPUT=HDMI-A-1
+EOF
+systemctl --user disable --now sensor-panel-kiosk-update.path
+systemctl --user enable sensor-panel-kiosk.service
+systemctl --user restart sensor-panel-kiosk.service
+```
+
+`systemctl edit` writes `~/.config/systemd/user/sensor-panel-kiosk.service.d/90-renderer.conf`
+and reloads the user manager. The browser upgrade watcher is disabled because
+Chrome updates do not affect native Pulse. Running `setup.sh` again preserves
+this selection.
+
+Check the running application and its output with the following commands.
+
+```bash
+systemctl --user status sensor-panel-kiosk.service
+journalctl --user -u sensor-panel-kiosk.service -b -n 15
+```
+
+Look for `python3 -m native_pulse` and `[pulse] requested fullscreen on HDMI-A-1`.
+If the journal says the viewer is waiting for the output, check the connector
+name with `kscreen-doctor -o`. Native Pulse waits for that screen at login and
+hides when it disconnects. On another connector, change `PANEL_OUTPUT` above
+and run `PANEL_OUTPUT=<connector> ./install-kwin-rule.sh` with that same name.
+The fullscreen viewer uses the Wayland app ID `chrome-localhost-pulse` so
+the existing KWin rule and containment script recognize it. KWin can override
+Qt's requested screen, so the script checks the actual output at startup
+and moves Pulse back to the Waveshare if needed. If you customized
+`PANEL_APP_MATCH` during installation, set it in the drop-in too and name
+the installed desktop file `<your-prefix>-pulse.desktop`.
+
+Native Pulse uses the origin of `PANEL_URL` to find the collector. Only
+Chrome uses the URL path and query to select other designs or demo modes.
+The native kiosk uses `/usr/bin/python3` by default. To run it in a virtual
+environment, set `PANEL_PYTHON` to that environment's Python executable
+in the same service drop-in and make sure it has PyQt6 installed.
+
+#### Switch back to Chrome
+
+```bash
+systemctl --user edit --stdin --drop-in=90-renderer.conf sensor-panel-kiosk.service <<'EOF'
+[Service]
+Environment=PANEL_RENDERER=chrome
+EOF
+systemctl --user enable --now sensor-panel-kiosk-update.path
+systemctl --user restart sensor-panel-kiosk.service
+```
+
+Run the native tests with `python3 -m unittest discover -s tests -v`.
+They use Qt's offscreen platform and leave the running kiosk alone.
+
+#### Resource measurements
+
+On the Ryzen 9 3900X system, both displays consumed the same live 1 Hz
+feed. Chrome stayed on the Waveshare. Native Pulse ran fullscreen on an
+isolated 1024×600 virtual KWin output. The table excludes the compositors.
+
+| Component | Mean RAM (PSS) | CPU (% of one logical core) |
+|---|---:|---:|
+| Chrome kiosk and subprocesses | 461.8 MiB | 1.41% |
+| Native Pulse | 43.0 MiB | 1.18% |
+| Shared collector | 17.0 MiB | 5.93% |
+
+After startup, the benchmark sampled Linux `smaps_rollup` every five seconds
+for one minute. PSS apportions shared pages across processes. CPU is the
+change in CPU time divided by elapsed time. The Chrome total covers both
+the systemd kiosk service and the separate Chrome application scope.
+With one display plus the collector, the measured totals were about
+479 MiB for Chrome and 60 MiB for native Pulse. Actual usage varies with
+the compositor, font configuration, other running applications and load.
 
 ### Chrome's on-device AI model (4 GB) must stay off in the kiosk profile
 
@@ -175,11 +295,12 @@ while the service is stopped. To preview without the kiosk, open
 | `collector.py`        | Reads sensors 1×/s; serves `/metrics` (JSON), `/stream` (SSE, one event per new reading), `/history` (the last 2 min of readings, for Pulse's charts) + static assets. Stdlib `http.server` + `psutil` only. |
 | `config.toml`         | The discovered sensor→field mapping (hwmon chips, drive matches, network iface). Portable & tweakable. |
 | `index.html` / `style.css` / `app.js` | 1024×600 frontend. Background layer + animated GIF layers + absolutely-positioned live text. |
-| `launch-kiosk.sh`     | Opens Chrome kiosk pinned to the Waveshare (run by `sensor-panel-kiosk.service`). |
+| `launch-kiosk.sh`     | Opens Chrome or native Pulse on the Waveshare (run by `sensor-panel-kiosk.service`). |
+| `native_pulse/`        | Optional PyQt6 display, collector client and Pulse chart and alert logic. |
 | `install-kwin-rule.sh`| Installs the KWin window rule (pins the kiosk to `HDMI-A-1`) **and** the containment KWin script (keeps every other window off it). |
 | `kwin-script/`        | KWin script package (`sensorpanelcontain`) that moves any non-kiosk window that opens on the Waveshare back to the main screen. |
 | `collector.service`   | systemd **user** unit to autostart the collector. |
-| `sensor-panel-kiosk.service` | systemd **user** unit for the kiosk: starts with the desktop session, restarts the browser if it crashes. |
+| `sensor-panel-kiosk.service` | Starts the kiosk with the desktop session and restarts the selected renderer if it crashes. |
 | `sensor-panel-kiosk-update.{path,service}` | Restart the kiosk after a Chrome/Chromium upgrade replaces the browser binary. |
 | `setup.sh`            | One-shot installer for all of the above. |
 | `designs/`            | Pure-CSS alternative frontends and a side-by-side comparison page — see [Design alternatives](#design-alternatives). |

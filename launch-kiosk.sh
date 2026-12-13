@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch the sensor panel in Google Chrome kiosk mode, pinned to the Waveshare
+# Launch the sensor panel in Chrome (default) or native Pulse, pinned to the Waveshare
 # display.  Positioning on KDE Wayland is handled by a KWin window rule (see
 # install-kwin-rule.sh) that matches this window's app-id and forces it
 # fullscreen on the right output.
@@ -13,8 +13,20 @@ ORIGIN="${URL%%://*}://$(rest="${URL#*://}"; echo "${rest%%/*}")"   # scheme://h
 APP_ID="${PANEL_APP_ID:-sensorpanel}"          # must match the KWin rule
 PROFILE="${PANEL_PROFILE:-$HOME/.local/share/sensor-panel-chrome}"
 
-CHROME="$(command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
-[ -n "$CHROME" ] || { echo "No Chrome/Chromium found." >&2; exit 1; }
+case "${PANEL_RENDERER:-chrome}" in
+  chrome)
+    CHROME="$(command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+    [ -n "$CHROME" ] || { echo "No Chrome/Chromium found." >&2; exit 1; }
+    ;;
+  native)
+    PYTHON="${PANEL_PYTHON:-/usr/bin/python3}"
+    "$PYTHON" -c 'from PyQt6 import QtWidgets, QtNetwork' || {
+      echo "Native Pulse needs python-pyqt6." >&2
+      exit 1
+    }
+    ;;
+  *) echo "PANEL_RENDERER must be chrome or native." >&2; exit 1 ;;
+esac
 
 # Make sure the KWin rule + containment script exist so the window lands on the
 # Waveshare and nothing else does.
@@ -30,6 +42,12 @@ for _ in $(seq 1 60); do
   if curl -sf "$ORIGIN/metrics" >/dev/null 2>&1; then break; fi
   sleep 0.5
 done
+
+if [[ "${PANEL_RENDERER:-chrome}" == native ]]; then
+  cd "$HERE"
+  export QT_QPA_PLATFORM=wayland
+  exec "$PYTHON" -m native_pulse --origin "$ORIGIN" --kiosk
+fi
 
 mkdir -p "$PROFILE"
 

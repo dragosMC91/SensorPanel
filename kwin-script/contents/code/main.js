@@ -8,8 +8,8 @@
 // Why a script and not a KWin window rule? On KWin 6.x/Wayland the rule
 // "force screen" property is inert for Wayland clients — it does not relocate
 // the window. Scripting's workspace.sendClientToScreen() does work, so the
-// containment logic lives here. (The kiosk itself is still pinned to the
-// Waveshare by a position-force window rule; see install-kwin-rule.sh.)
+// containment logic lives here. Native Qt can also start fullscreen on the
+// primary screen despite the position rule and a named fullscreen request.
 //
 // @PANEL_OUTPUT@ / @PANEL_MATCH@ are substituted at install time by
 // install-kwin-rule.sh (defaults: HDMI-A-1 / chrome-localhost).
@@ -34,6 +34,24 @@ function mainOutput() {
     return outs.length ? outs[0] : null;
 }
 
+function placePulse(w) {
+    if (!w.output || w.output.name === PANEL_OUTPUT) return;
+    var outs = workspace.screens;
+    for (var i = 0; i < outs.length; i++) {
+        if (outs[i].name === PANEL_OUTPUT) {
+            workspace.sendClientToScreen(w, outs[i]);
+            return;
+        }
+    }
+}
+
+function watchPulse(w) {
+    if (w.resourceClass !== PANEL_MATCH + "-pulse") return;
+    // KWin may change the output after mapping a fullscreen Wayland window.
+    w.outputChanged.connect(function () { placePulse(w); });
+    placePulse(w);
+}
+
 function contain(w) {
     if (!w || isPanel(w)) return;
     if (!w.normalWindow && !w.dialog) return;   // leave docks/OSDs/menus alone
@@ -55,3 +73,6 @@ function contain(w) {
 }
 
 workspace.windowAdded.connect(contain);
+workspace.windowAdded.connect(watchPulse);
+// The session can launch the kiosk before the script loads at login.
+workspace.windowList().forEach(watchPulse);

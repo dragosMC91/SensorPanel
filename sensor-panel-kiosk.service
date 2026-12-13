@@ -1,4 +1,4 @@
-# systemd *user* unit for the kiosk: Chrome full-screen on the Waveshare.
+# systemd *user* unit for the Waveshare. Chrome is the default renderer.
 # Replaces the old Plasma autostart entry so that a crashed or OOM-killed
 # browser comes back by itself instead of leaving the panel dark.
 #
@@ -12,7 +12,7 @@
 # Logs:     journalctl --user -u sensor-panel-kiosk -f
 
 [Unit]
-Description=Sensor panel kiosk (Chrome on the Waveshare)
+Description=Sensor panel kiosk (Waveshare)
 # Runs inside the desktop session: started with it, stopped with it.
 PartOf=graphical-session.target
 After=graphical-session.target collector.service
@@ -25,7 +25,7 @@ StartLimitBurst=5
 [Service]
 Type=simple
 ExecStart=@PANEL_DIR@/launch-kiosk.sh
-# Restart when the browser dies abnormally: a crash, a SIGKILL from the OOM
+# Restart when the renderer dies abnormally: a crash, a SIGKILL from the OOM
 # killer, a non-zero exit. A clean exit (Alt+F4, `pkill -f sensor-panel-chrome`,
 # `systemctl --user stop`) leaves it closed, as before.
 Restart=on-failure
