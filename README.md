@@ -118,6 +118,52 @@ exception, a stepped compositor-only rotation (~15 frames/s) that runs only
 while the real fan spins. `launch-kiosk.sh` also turns off extensions, sync
 and background networking.
 
+### Chrome's on-device AI model (4 GB) must stay off in the kiosk profile
+
+Chrome can download its on-device AI model (Gemini Nano) into any profile on a
+machine with enough VRAM. It did that to the kiosk profile on 2026-07-11: a
+4 GB `weights.bin` in
+`~/.local/share/sensor-panel-chrome/OptGuideOnDeviceModel/`, which the panel
+never uses. The flags in `launch-kiosk.sh` did not prevent it.
+
+It was switched off on 2026-12-13 (Chrome 159). The setting is stored per
+`--user-data-dir`, in that profile's `Local State` file, not in this repo.
+Turning it off in the normal Chrome profile does nothing for the kiosk, and a
+new or deleted kiosk profile starts with it on again.
+
+Check, e.g. after a Chrome upgrade:
+
+```bash
+du -sh ~/.local/share/sensor-panel-chrome   # about 260 MB is normal, 4 GB means the model is back
+```
+
+If it is back, turn it off in the kiosk's own profile:
+
+```bash
+systemctl --user stop sensor-panel-kiosk
+google-chrome-stable --user-data-dir="$HOME/.local/share/sensor-panel-chrome"
+#   Settings → AI innovations → On-device AI → off, then close the window
+systemctl --user start sensor-panel-kiosk
+```
+
+Or without the GUI, while the kiosk is stopped (this is what was done here;
+Chrome deleted the model by itself within a minute of the next start):
+
+```bash
+python3 - <<'EOF'
+import json, os
+f = os.path.expanduser("~/.local/share/sensor-panel-chrome/Local State")
+d = json.load(open(f))
+d.setdefault("optimization_guide", {})["on_device_foundational_model_user_settings"] = False
+json.dump(d, open(f, "w"))
+EOF
+```
+
+The key name is what Chrome 159 writes when the toggle is switched off. If a
+later version renames it, use the GUI and compare `Local State` before and
+after. Don't delete the model folder by hand: with the setting still on,
+Chrome may download it again.
+
 `./launch-kiosk.sh` still works on its own (e.g. `PANEL_URL=… ./launch-kiosk.sh`)
 while the service is stopped. To preview without the kiosk, open
 <http://localhost:8777/> in a normal browser window.
