@@ -146,7 +146,7 @@
 
   /* ========================================================== static DOM */
   const pills = $("cpu-pills");
-  for (let i = 0; i < 12; i++) pills.appendChild(document.createElement("i"));
+  for (let i = 0; i < 8; i++) pills.appendChild(document.createElement("i"));
 
   const drivesEl = $("drives");
   const driveRows = [];
@@ -209,8 +209,8 @@
     unit("cpu", cpu, CPU_POWER_MAX, CPU_CLOCK_MAX, RAMP.cpuTemp);
     unit("gpu", gpu, GPU_POWER_MAX, GPU_CLOCK_MAX, RAMP.gpuTemp);
 
-    // active cores: 12 pills + "x/12"
-    const cores = isNum(cpu.cores) ? cpu.cores : 12;
+    // active cores: 8 pills + "x/8"
+    const cores = isNum(cpu.cores) ? cpu.cores : 8;
     const act = $("cpu-active");
     const coresS = $("cpu-cores-s");
     if (isNum(cpu.active)) {

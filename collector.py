@@ -255,7 +255,8 @@ def _core_order():
 
     Returns (keys, groups): `keys` lists each (package, core_id) once, ordered
     by L3 cache then core id; `groups` holds how many consecutive keys share
-    one L3 (on a Ryzen 9 3900X: four CCXs of three cores, [3, 3, 3, 3]).
+    one L3 (on a Ryzen 7 5800X3D all eight cores share it, [8]; a CPU with
+    several CCXs gets one entry per CCX, e.g. [6, 6]).
     Without cache info every core lands in a single group.
     """
     global _CORE_ORDER

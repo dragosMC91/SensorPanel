@@ -426,7 +426,7 @@
     unit("gpu", gpu, GPU_POWER_MAX, GPU_CLOCK_MAX, RAMP.gpuTemp);
 
     // active cores
-    const cores = isNum(cpu.cores) ? cpu.cores : 12;
+    const cores = isNum(cpu.cores) ? cpu.cores : 8;
     bind("cpu-active", cpu.active, (v) => ({ text: int(v), unit: "/" + cores }));
     const actPct = isNum(cpu.active) ? cpu.active / cores * 100 : null;
     bar($("t-cpu-active"), actPct);

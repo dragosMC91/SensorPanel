@@ -389,7 +389,7 @@
       coresEl.appendChild(g);
     });
   }
-  buildCores([3, 3, 3, 3]);
+  buildCores([8]);
 
   const charts = [];
   const C = (id, series, opts) => { const c = makeChart($(id), series, opts); charts.push(c); return c; };
@@ -594,7 +594,7 @@
       setProp(b, "transform", `scaleY(${isNum(v) ? Math.max(0.04, clamp01(v / 100)).toFixed(3) : 0})`);
       setProp(b, "--bc", rgb(warmth(HUES.cpu, qheat(ramp(v, RAMP.load)))));
     });
-    setText($("cpu-active"), isNum(cpu.active) ? `${cpu.active}/${isNum(cpu.cores) ? cpu.cores : 12} active` : "");
+    setText($("cpu-active"), isNum(cpu.active) ? `${cpu.active}/${isNum(cpu.cores) ? cpu.cores : 8} active` : "");
 
     // GPU hotspot, clock, VRAM, fan
     show("gpu-hotspot", gpu.hotspot, int);

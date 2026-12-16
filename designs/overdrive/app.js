@@ -222,7 +222,7 @@
     const g = tach("gpu", gpu, GPU_POWER_MAX, RAMP.gpuTemp);
 
     // active cores, gear-indicator style
-    const cores = isNum(cpu.cores) ? cpu.cores : 12;
+    const cores = isNum(cpu.cores) ? cpu.cores : 8;
     bind("cpu-active", cpu.active, int);
     $("cpu-active").querySelector(".u").textContent = "/" + cores;
     heat($("cpu-cores-s"), isNum(cpu.active) ? ramp(cpu.active / cores * 100, RAMP.load) : 0);

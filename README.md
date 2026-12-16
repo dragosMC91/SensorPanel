@@ -220,7 +220,8 @@ They use Qt's offscreen platform and leave the running kiosk alone.
 
 #### Resource measurements
 
-On the Ryzen 9 3900X system, both displays consumed the same live 1 Hz
+These figures predate the move to the Ryzen 7 5800X3D and were taken on
+the earlier 12-core CPU. Both displays consumed the same live 1 Hz
 feed. Chrome stayed on the Waveshare. Native Pulse ran fullscreen on an
 isolated 1024×600 virtual KWin output. The table excludes the compositors.
 
