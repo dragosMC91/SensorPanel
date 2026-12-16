@@ -1,6 +1,6 @@
 # =============================================================================
 #  Sensor-panel configuration  —  discovered on this machine (ASUS X570 /
-#  Ryzen 9 3900X / Radeon RX 6800).  Everything the collector reads is defined
+#  Ryzen 7 5800X3D / Radeon RX 6800).  Everything the collector reads is defined
 #  here so the setup stays portable and tweakable.  Re-run discovery
 #  (see README) on a different machine and edit the values below.
 # =============================================================================
@@ -19,11 +19,11 @@ history  = 120           # readings kept for GET /history (Pulse backfills its 2
 # falls back to the chip's temp1_input.
 temp_hwmon       = ["k10temp", "zenpower"]
 temp_label       = ["Tctl", "Tdie"]
-# "ACTIVE n/12": a physical core counts as active when either SMT thread
+# "ACTIVE n/8": a physical core counts as active when either SMT thread
 # exceeds this load %.
 active_threshold = 10.0
 
-# CPU package power.  The Ryzen 3900X k10temp driver does NOT expose power —
+# CPU package power.  The Ryzen k10temp driver does NOT expose power —
 # only zenpower does.  IMPORTANT: zenpower cannot bind while k10temp holds the
 # CPU SMU device, so installing zenpower3 is NOT enough on its own; you must
 # blacklist k10temp (see README "CPU power").  Once zenpower is bound it also

@@ -25,7 +25,7 @@ Everything runs on localhost. No cloud, no external calls.
 
 | Panel field        | Source                                             | Works now |
 |--------------------|----------------------------------------------------|-----------|
-| CPU usage / active / per-core load | `psutil` (Ryzen 9 3900X, 12c/24t); cores grouped by shared L3 from sysfs | ✅ |
+| CPU usage / active / per-core load | `psutil` (Ryzen 7 5800X3D, 8c/16t); cores grouped by shared L3 from sysfs | ✅ |
 | CPU clock (max + average) | `psutil.cpu_freq(percpu=True)`              | ✅ |
 | CPU temp           | `k10temp` → `Tctl`                                 | ✅ |
 | CPU power (W)      | `zenpower` hwmon: core + SoC rails = package power | ⚠️ needs zenpower3 (AUR) |
@@ -461,7 +461,7 @@ The panel is not just a text dump — a few behaviours are driven from the data:
 - **Heat colour.** Every reading drifts from the panel cyan through amber to red
   as it approaches its limit. The ramps live in the `RAMP` table at the top of
   `app.js`, each as `[cool, warm, hot]` in that metric's own units
-  (`cpuTemp: [58, 78, 92]` = plain cyan at 58 °C, full amber at 78, red at 92).
+  (`cpuTemp: [58, 75, 88]` = plain cyan at 58 °C, full amber at 75, red at 88).
   Edit those numbers to match your own comfort levels; `CPU_POWER_MAX` /
   `GPU_POWER_MAX` next to them scale the power orbs.
 - **Reactive orbs.** Each GIF sphere brightens with its metric's load and its

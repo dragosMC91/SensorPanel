@@ -191,7 +191,7 @@ html, body {
 .row .led, .row .pips { grid-column: 1 / -1; margin-top: 3px; }
 
 /* active-core pips: 12 cells, lit = busy */
-.pips { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; height: 7px; }
+.pips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; height: 7px; }
 .pips i { background: var(--amb-4); }
 .pips i.on { background: var(--c, var(--amb)); }
 

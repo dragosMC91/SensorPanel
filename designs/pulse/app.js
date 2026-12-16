@@ -34,7 +34,7 @@
      Same [cool, warm, hot] ramps as the production panel, plus the GPU's
      extra sensors. */
   const RAMP = {
-    cpuTemp:   [58, 78, 92],
+    cpuTemp:   [58, 75, 88],
     gpuTemp:   [58, 80, 95],
     hotspot:   [70, 92, 105],     // RX 6800 junction; throttles at 110 °C
     vramTemp:  [76, 90, 100],     // GDDR6

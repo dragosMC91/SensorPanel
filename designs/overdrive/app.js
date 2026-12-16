@@ -26,7 +26,7 @@
   /* ==================================================================== heat
      Same [cool, warm, hot] ramps as the production panel. */
   const RAMP = {
-    cpuTemp:   [58, 78, 92],
+    cpuTemp:   [58, 75, 88],
     gpuTemp:   [58, 80, 95],
     driveTemp: [42, 58, 70],
     moboTemp:  [36, 48, 60],

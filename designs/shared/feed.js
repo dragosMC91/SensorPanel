@@ -72,15 +72,15 @@
     const memPct = lerp(10, 93, u + j());
     const used = [lerp(4, 97, u), null, lerp(35, 81, u), lerp(8, 64, u)];
     // per-core load: the first cores take work first, as a scheduler does
-    const cores = Array.from({ length: 12 }, (_, i) =>
+    const cores = Array.from({ length: 8 }, (_, i) =>
       Math.round(Math.max(0, Math.min(100, lerp(0, 100, u * 1.6 - i / 16 + j() * 2)))));
     const gpuTemp = lerp(40, 96, u);
     return {
       ts: Date.now() / 1000,
       cpu: { usage: lerp(2, 100, u + j()), temp: lerp(38, 94, u), power: lerp(9, 142, u + j()),
-             clock: lerp(4100, 4650, u + j()), clock_avg: lerp(2200, 4100, u + j()),
-             active: Math.round(lerp(1, 12, u)), cores: 12,
-             core_loads: cores, core_groups: [3, 3, 3, 3] },
+             clock: lerp(4100, 4550, u + j()), clock_avg: lerp(2200, 4100, u + j()),
+             active: Math.round(lerp(1, 8, u)), cores: 8,
+             core_loads: cores, core_groups: [8] },
       gpu: { usage: lerp(0, 100, u + j()), temp: gpuTemp, power: lerp(8, 230, u + j()),
              hotspot: gpuTemp + lerp(1, 14, u), mem_temp: lerp(40, 92, u),
              fan_rpm: u < 0.3 ? 0 : Math.round(lerp(700, 3100, u)), fan_max_rpm: 3300,

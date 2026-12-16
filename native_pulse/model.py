@@ -5,7 +5,7 @@ import math
 
 SAMPLES = 120
 LOAD = (70, 88, 100)
-TEMPS = {"cpu": (58, 78, 92), "gpu": (58, 80, 95), "hotspot": (70, 92, 105),
+TEMPS = {"cpu": (58, 75, 88), "gpu": (58, 80, 95), "hotspot": (70, 92, 105),
          "mem_temp": (76, 90, 100), "drive": (42, 58, 70), "board": (36, 48, 60)}
 SPACE = (72, 88, 97)
 POWER = {"cpu": 142, "gpu": 230}

@@ -351,7 +351,7 @@ class Display(QWidget):
         glow(p, start + 15, 25, alpha(accent, 0.5), 12)
         box(p, (start + 10.5, 20.5, 9, 9), 4.5, accent, None)
         text(p, start + 28, 31, status, 18, chip_color, 442 - start, "label")
-        model = "Ryzen 9 3900X · 12C/24T"
+        model = "Ryzen 7 5800X3D · 8C/16T"
         room = start - 92
         if name == "gpu":
             model = ("Radeon " if level < 3 else "") + "RX 6800 · 16 GB"
@@ -417,8 +417,8 @@ class Display(QWidget):
     def _cores(self, p, cpu):
         text(p, 257, 294, "CORES", 17, LABEL, style="label")
         if cpu.get("active") is not None:
-            text(p, 477, 294, f"{cpu['active']}/{cpu.get('cores') or 12} active", 16, INK, align="right")
-        loads = cpu.get("core_loads") or [None] * 12
+            text(p, 477, 294, f"{cpu['active']}/{cpu.get('cores') or 8} active", 16, INK, align="right")
+        loads = cpu.get("core_loads") or [None] * 8
         groups = cpu.get("core_groups") or []
         if sum(groups) != len(loads):
             groups = [len(loads)]

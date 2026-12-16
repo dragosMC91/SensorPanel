@@ -24,7 +24,7 @@
 
   /* ================================================================ heat == */
   const RAMP = {
-    cpuTemp:   [58, 78, 92],
+    cpuTemp:   [58, 75, 88],
     gpuTemp:   [58, 80, 95],
     driveTemp: [42, 58, 70],
     moboTemp:  [36, 48, 60],
@@ -33,7 +33,7 @@
     power:     [0.55, 0.80, 1.0],
   };
   const CPU_POWER_MAX = 142, GPU_POWER_MAX = 230;
-  const CPU_CLK_MAX = 4650, GPU_CLK_MAX = 2475;
+  const CPU_CLK_MAX = 4600, GPU_CLK_MAX = 2475;
 
   function ramp(v, [cool, warm, hot]) {
     if (!ok(v) || v <= cool) return 0;
@@ -193,7 +193,7 @@
     led("cpu-clk-bar", ok(cpu.clock) ? cpu.clock / CPU_CLK_MAX * 100 : null);
     tape("cpu-tape", cpu.temp);
     $("cpu-tape").classList.toggle("hot", level(cT) === 2);
-    const cores = cpu.cores || 12;
+    const cores = cpu.cores || 8;
     const act = ok(cpu.active) ? cpu.active : null;
     const aT = act === null ? 0 : ramp(act / cores * 100, RAMP.load);
     bind("cpu-act", act, (v) => `${Math.round(v)}/${cores}`, aT);

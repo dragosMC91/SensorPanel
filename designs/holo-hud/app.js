@@ -30,7 +30,7 @@
   const WARM = [255, 190, 92];
   const HOT  = [255, 72, 72];
   const RAMP = {
-    cpuTemp:   [58, 78, 92],
+    cpuTemp:   [58, 75, 88],
     gpuTemp:   [58, 80, 95],
     driveTemp: [42, 58, 70],
     moboTemp:  [36, 48, 60],
@@ -158,7 +158,7 @@
     bind("cpu-temp",  cpu.temp,  fixed(0));
     bind("cpu-power", cpu.power, fixed(0));
     bind("cpu-clock", cpu.clock, fixed(0));
-    const cores = cpu.cores || 12;
+    const cores = cpu.cores || 8;
     const act = ok(cpu.active) ? cpu.active : null;
     gauge("cpu-active", act === null ? null : act / cores, ramp(act / cores * 100, RAMP.load),
           { "--n": act === null ? 0 : act });

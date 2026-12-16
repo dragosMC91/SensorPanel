@@ -34,13 +34,13 @@
      A number's colour carries its own warning: cyan while everything is calm,
      amber as a sensor approaches its comfortable ceiling, red past it. Each
      metric declares a [cool, warm, hot] ramp in its own units. Tune these — the
-     defaults suit a Ryzen 3900X / RX 6800 with a 62 GB pool. */
+     defaults suit a Ryzen 5800X3D / RX 6800 with a 62 GB pool. */
   const COOL = [169, 244, 255];   // --cyan, the resting colour of the panel
   const WARM = [255, 203, 108];
   const HOT  = [255,  86, 108];
 
   const RAMP = {
-    cpuTemp:   [58, 78, 92],
+    cpuTemp:   [58, 75, 88],
     gpuTemp:   [58, 80, 95],
     driveTemp: [42, 58, 70],
     moboTemp:  [36, 48, 60],

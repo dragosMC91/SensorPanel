@@ -34,7 +34,7 @@
   const HOT  = [255,  64,  40];
 
   const RAMP = {
-    cpuTemp:   [58, 78, 92],
+    cpuTemp:   [58, 75, 88],
     gpuTemp:   [58, 80, 95],
     driveTemp: [42, 58, 70],
     moboTemp:  [36, 48, 60],
@@ -43,7 +43,7 @@
     power:     [0.55, 0.80, 1.0],
   };
   const CPU_POWER_MAX = 142, GPU_POWER_MAX = 230;
-  const CPU_CLOCK_MAX = 4650, GPU_CLOCK_MAX = 2550;
+  const CPU_CLOCK_MAX = 4600, GPU_CLOCK_MAX = 2550;
 
   function ramp(v, stops) {
     if (!ok(v)) return 0;
@@ -175,7 +175,7 @@
     bind("cpu-temp",  cpu.temp,  fixed(0), () => cTempT);
     bind("cpu-power", cpu.power, fixed(0), (v) => ramp(v / CPU_POWER_MAX, RAMP.power));
     bind("cpu-clock", cpu.clock, fixed(0));
-    const cores = cpu.cores || 12;
+    const cores = cpu.cores || 8;
     bind("cpu-active", ok(cpu.active) ? cpu.active : null, fixed(0),
          (v) => ramp(v / cores * 100, RAMP.load));
     setText($("cpu-active").querySelector(".u"), "/" + cores);

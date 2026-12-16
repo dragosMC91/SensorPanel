@@ -28,7 +28,7 @@
   // softer stops for numbers that sit on top of the coloured liquid
   const SOFT = [[244, 251, 255], [255, 222, 150], [255, 150, 160]];
   const RAMP = {
-    cpuTemp: [58, 78, 92], gpuTemp: [58, 80, 95], driveTemp: [42, 58, 70],
+    cpuTemp: [58, 75, 88], gpuTemp: [58, 80, 95], driveTemp: [42, 58, 70],
     moboTemp: [36, 48, 60], load: [70, 88, 100], space: [72, 88, 97],
     power: [0.55, 0.80, 1.0],
   };
@@ -168,7 +168,7 @@
 
     const act = ok(cpu.active) && cpu.cores ? cpu.active : null;
     const actEl = $("cpu-active");
-    actEl.querySelector(".u").textContent = "/" + (cpu.cores || 12);
+    actEl.querySelector(".u").textContent = "/" + (cpu.cores || 8);
     textBind("cpu-active", act === null ? null : String(act),
              act === null ? 0 : ramp(act / cpu.cores * 100, RAMP.load));
     const coreCol = rgb(heatRGB(Math.max(tCpuU, tCpuT)));
