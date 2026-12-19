@@ -49,7 +49,9 @@ def clean_reading(row):
             if isinstance(item, dict) and isinstance(item.get("label"), str):
                 drive["label"] = item["label"]
             drives.append(drive)
-    return {"ts": row["ts"], "cpu": cpu, "gpu": gpu, "net": net, "drives": drives,
+    return {"warm_notice": row.get("warm_notice") is True,
+            "notice": row["notice"][:16] if isinstance(row.get("notice"), str) else "",
+            "ts": row["ts"], "cpu": cpu, "gpu": gpu, "net": net, "drives": drives,
             "mem": fields(row.get("mem"), ("percent", "used_gb", "total_gb")),
             "disk": fields(row.get("disk"), ("read_bps", "write_bps")),
             "mobo_temp": number_or_none(row.get("mobo_temp"))}

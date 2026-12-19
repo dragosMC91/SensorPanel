@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse · Hardware health</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/dashboard.css">
+<script defer src="/dashboard.js"></script>
+<header><div class="wrap row">
+ <strong><svg width="37" height="32" viewBox="0 0 37 32" aria-hidden="true"><path d="M1 17H9L14 4L21 28L26 12L29 17H36" fill="none" stroke="#60efd5" stroke-width="3" stroke-linejoin="round"/></svg> Pulse</strong>
+ <nav></nav><span id="live">Connecting…</span>
+</div></header>
+<main class="wrap">
+ <div class="row heading"><div><div class="eyebrow">Hardware health</div><h1></h1></div>
+ <div id="actions"></div></div>
+ <form hidden>
+ <label>From <input type="datetime-local" id="start" required></label>
+ <label>Until <input type="datetime-local" id="end" required></label>
+ <label id="compare">Compare from <input type="datetime-local" id="prior"></label>
+ <button>Apply</button><button type="button" class="quiet" id="day">Last 24 hours</button>
+ </form>
+ <div id="error" role="alert"></div><div id="view"></div>
+ <footer></footer>
+</main>
+</html>

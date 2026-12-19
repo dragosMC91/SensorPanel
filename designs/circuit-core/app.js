@@ -218,7 +218,8 @@
       const row = $("drv" + i);
       if (!row) return;
       const lab = row.querySelector(".dl");
-      if (lab.textContent !== drv.label) lab.textContent = drv.label || DASH;
+      const name = (drv.label || DASH).replace("970 EVO Plus", "970 EVO+");
+      if (lab.textContent !== name) lab.textContent = name;
       const tS = ramp(drv.used_pct, RAMP.space);
       bind(`d${i}-pct`, drv.used_pct, fixed(0), tS);
       bind(`d${i}-temp`, drv.temp, fixed(0), ramp(drv.temp, RAMP.driveTemp));

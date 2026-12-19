@@ -74,30 +74,45 @@ temp_label = "SYSTIN"
 interface = ""
 
 # ---------------------------------------------------------------- Drives -----
-# Four slots matching the labels baked into background.png.  `match` is an
-# UPPER-CASE substring tested against each drive's model string.
-#
-# On this machine:
-#   sdb     KINGSTON SKC600512G          -> "k sk600"     (SATA, needs drivetemp)
-#   nvme1n1 Samsung SSD 970 EVO Plus     -> "s 970 evo p" (NVMe, works now)
-#   nvme0n1 Samsung SSD 980 PRO          -> "s 980 evo p" (NVMe, works now)
-#   (no Samsung 850 EVO present -> "s 850 evo" shows a dash, as on the old panel)
-#
-# NOTE: sda is an "SPCC Solid State Disk" not on the original panel. If you want
-# it shown instead of the absent 850 EVO, change that slot's match to "SPCC".
-
+# Preserve the original four slot positions. Match model substrings.
 [[drives]]
-label = "k sk600"
+label = "KC600"
 match = "SKC600"      # Kingston KC600 (SATA) — needs `modprobe drivetemp`
 
 [[drives]]
-label = "s 850 evo"
-match = "SPCC"        # no 850 EVO present; showing the SPCC SATA SSD (sda) instead
+label = "SPCC"
+match = "SPCC"
 
 [[drives]]
-label = "s 970 evo p"
+label = "970 EVO Plus"
 match = "970 EVO"     # Samsung 970 EVO Plus (NVMe)
 
 [[drives]]
-label = "s 980 evo p"
-match = "980"         # Samsung 980 PRO (NVMe)
+label = "980 PRO"
+match = "980 PRO"         # Samsung 980 PRO (NVMe)
+
+[health]
+smart_interval = 300  # seconds between cache reads
+smart_stale = 7200    # seconds since the source update
+journal = true
+idle_gpu = 10         # maximum GPU %
+idle_cpu = 15         # maximum CPU %
+idle_dwell = 30       # continuous seconds before counting idle
+loaded_gpu = 80       # minimum GPU % for sustained hotspot comparison
+loaded_dwell = 30
+
+# Warning and critical in °C, duration and repeat cooldown in seconds.
+# These are local notification preferences, not hardware controls.
+[temperatures]
+CPU = { warning=80, critical=90, duration=15, hysteresis=4, cooldown=300 }
+GPU = { warning=80, critical=95, duration=20, hysteresis=4, cooldown=300 }
+Hotspot = { warning=92, critical=105, duration=20, hysteresis=4, cooldown=300 }
+VRAM = { warning=90, critical=100, duration=20, hysteresis=4, cooldown=300 }
+Board = { warning=48, critical=60, duration=30, hysteresis=3, cooldown=300 }
+Drive = { warning=58, critical=70, duration=30, hysteresis=3, cooldown=300 }
+
+# All NCT6798 channels are logged. Only enable after confirming the header.
+# expected = "always", "warm" (CPU >= above), or "off".
+[fans]
+fan2 = { label="fan2", expected="off", above=60, minimum=300, grace=20, cooldown=300 }
+fan5 = { label="fan5", expected="off", above=60, minimum=300, grace=20, cooldown=300 }

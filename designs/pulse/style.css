@@ -145,11 +145,14 @@ html, body {
 }
 .title { font-family: var(--cond); font-size: 28px; letter-spacing: .14em; color: var(--ink); }
 .model {
+  container-type: inline-size; flex: 1 1 0;
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-family: var(--condb); font-size: 20px; color: var(--label); letter-spacing: 0;
 }
 /* an alert chip that names its sensor needs the room: drop the brand */
 .warn .model .brand, .alert .model .brand { display: none; }
+@container (width < 265px) { .model .brand { display: none; } }
+@container (width < 185px) { .model .spec { display: none; } }
 .chip {
   flex: none; margin-left: auto; position: relative;
   font-family: var(--cond); font-size: 18px; letter-spacing: .06em; white-space: nowrap;

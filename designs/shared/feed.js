@@ -40,10 +40,10 @@
 
   /* ------------------------------------------------------------ demo data */
   const DRIVES = [
-    { label: "k sk600",     total_gb: 468.4 },
-    { label: "s 850 evo",   total_gb: 468.4 },
-    { label: "s 970 evo p", total_gb: 457.4 },
-    { label: "s 980 evo p", total_gb: 931.5 },
+    { label: "KC600",     total_gb: 468.4 },
+    { label: "SPCC",   total_gb: 468.4 },
+    { label: "970 EVO+", total_gb: 457.4 },
+    { label: "980 PRO", total_gb: 931.5 },
   ];
 
   function synth(mode, t) {

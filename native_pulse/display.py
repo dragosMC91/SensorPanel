@@ -472,7 +472,13 @@ class Display(QWidget):
                      on_chart=True)
 
     def _storage(self, p):
-        text(p, 14, 29, "STORAGE", style="label")
+        notice = self.model.data.get("notice")
+        if notice:
+            color = WARM if "?" in notice or self.model.data.get("warm_notice") else HOT
+            box(p, (8, 6, 146, 30), 9, alpha(color, .14), alpha(color, .6))
+            text(p, 81, 28, "! " + notice.upper(), 18, color, 134, "label", "center")
+        else:
+            text(p, 14, 29, "STORAGE", style="label")
         text(p, 163, 29, "Board")
         board = self.model.data.get("mobo_temp")
         number(p, 216, 31, board, "°C", 75, 30, color=warm(INK, heat(board, TEMPS["board"])), right=True)

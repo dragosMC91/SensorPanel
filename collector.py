@@ -24,11 +24,15 @@ import glob
 import json
 import mimetypes
 import os
+import sqlite3
 import sys
 import threading
 import time
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl
+
+from health import Health
 
 try:
     import tomllib  # Python 3.11+
@@ -315,6 +319,7 @@ def active_cores(percpu, threshold):
 class Collector:
     def __init__(self, config):
         self.cfg = config
+        self.health = Health(config)
         # Guards latest/history/seq; notified on every new reading so streams
         # wake exactly once per sample instead of polling on their own clock.
         self.cond = threading.Condition()
@@ -449,7 +454,7 @@ class Collector:
         def temp_or_none(label_key):
             # hwmon_temp falls back to temp1 (edge) when a label is missing;
             # an extra sensor must read null instead of repeating edge.
-            label = gpu.get(label_key)
+            label = gpu.get(label_key, "edge" if label_key == "temp_label" else None)
             if not label:
                 return None
             for nm in _as_list(hw):
@@ -467,7 +472,8 @@ class Collector:
             fan_max = hwmon_value(hw, gpu.get("fan_max_attr", "fan1_max"))
         return {
             "usage": round(usage, 0) if usage is not None else None,
-            "temp": hwmon_temp(hw, gpu.get("temp_label", "edge")),
+            "temp": temp_or_none("temp_label"),
+            "memory_clock": hwmon_value(hw, "freq2_input", 1_000_000),
             "hotspot": round(hotspot, 0) if hotspot is not None else None,
             "mem_temp": round(mem_temp, 0) if mem_temp is not None else None,
             "fan_rpm": round(fan, 0) if fan is not None else None,
@@ -501,6 +507,12 @@ class Collector:
                         "total_gb": round(total / 1024**3, 1) if total is not None else None,
                         "used_pct": round(pct, 0) if pct is not None else None})
         return out
+
+    def _fans(self):
+        for chip in find_hwmon("nct6798"):
+            return {os.path.basename(path).split("_")[0]: _read_float(path)
+                    for path in glob.glob(os.path.join(chip, "fan[0-9]*_input"))}
+        return {}
 
     def _mobo(self):
         mb = self.cfg.get("mobo", {})
@@ -539,6 +551,7 @@ class Collector:
             "disk": {"read_bps": disk_read, "write_bps": disk_write},
             "drives": safe(self._drives) or [],
             "mobo_temp": safe(self._mobo),
+            "fans": safe(self._fans) or {},
         }
 
     def run(self, interval):
@@ -550,7 +563,7 @@ class Collector:
         while the server went on serving the last reading forever.
         """
         next_at = time.monotonic()
-        failures = 0
+        failures = health_failures = 0
         while True:
             try:
                 reading = self.sample()
@@ -561,6 +574,14 @@ class Collector:
                 if failures == 1 or failures % 60 == 0:   # don't flood the journal
                     sys.stderr.write(f"[collector] sample failed ({failures}x): {exc!r}\n")
             if reading is not None:
+                try:
+                    self.health.observe(reading, time.monotonic(), time.time())
+                    health_failures = 0
+                except Exception as exc:
+                    health_failures += 1
+                    reading["notice"] = "Health ?"
+                    if health_failures == 1 or health_failures % 60 == 0:
+                        sys.stderr.write(f"[collector] health analysis failed: {exc!r}\n")
                 with self.cond:
                     self.latest = reading
                     self.history.append(reading)
@@ -621,8 +642,8 @@ def make_handler(collector, interval):
 
         def _serve_static(self, rel):
             rel = rel.lstrip("/") or "index.html"
-            path = os.path.normpath(os.path.join(BASE_DIR, rel))
-            if not path.startswith(BASE_DIR) or not os.path.isfile(path):
+            path = os.path.realpath(os.path.join(BASE_DIR, rel))
+            if not path.startswith(BASE_DIR + os.sep) or not os.path.isfile(path):
                 self.send_error(404)
                 return
             if os.path.splitext(path)[1].lower() not in ALLOWED_EXT:
@@ -665,9 +686,49 @@ def make_handler(collector, interval):
             except (BrokenPipeError, ConnectionResetError):
                 return
 
+        def _local(self):
+            port = self.server.server_port
+            host = self.headers.get("Host", "")
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                return False
+            return host in (f"127.0.0.1:{port}", f"localhost:{port}") and self.headers.get(
+                "Origin", "http://" + host) == "http://" + host
+
+        def _api(self, action):
+            if not self._local():
+                return self._send_json({"error": "Loopback only"}, 403)
+            try:
+                query = dict(parse_qsl(self.path.partition("?")[2], max_num_fields=10))
+                self._send_json(action(query))
+            except (KeyError, ValueError, OverflowError):
+                self._send_json({"error": "Invalid request or range too large"}, 400)
+            except (OSError, sqlite3.Error):
+                self._send_json({"error": "History unavailable"}, 503)
+
+        def do_POST(self):
+            self.close_connection = True
+            if self.headers.get("X-Pulse") != "1":
+                return self._send_json({"error": "Missing action header"}, 403)
+
+            def action(query):
+                route = self.path.partition("?")[0]
+                if route == "/api/reset":
+                    collector.health.reset()
+                elif route == "/api/ack":
+                    collector.health.acknowledge(int(query["id"]))
+                else:
+                    raise ValueError
+                return {"ok": True}
+
+            self._api(action)
+
         def do_GET(self):
             route = self.path.split("?", 1)[0]
-            if route == "/metrics":
+            if route == "/dashboard":
+                self._serve_static("dashboard.html")
+            elif route.startswith("/api/"):
+                self._api(lambda query: collector.health.query(route[5:], query))
+            elif route == "/metrics":
                 self._send_json(collector.snapshot())
             elif route == "/history":
                 self._send_json(collector.history_list())
@@ -698,11 +759,12 @@ def main():
     interval = float(server_cfg.get("interval", 1.0))
 
     collector = Collector(cfg)
+    httpd = ThreadingHTTPServer((host, port), make_handler(collector, interval))
+    collector.health.launch()
     threading.Thread(target=collector.run, args=(interval,), daemon=True).start()
     # Give the poller one cycle so the first HTTP hit has data.
     time.sleep(min(interval, 1.0))
 
-    httpd = ThreadingHTTPServer((host, port), make_handler(collector, interval))
     print(f"[collector] serving on http://{host}:{port}  (interval {interval}s)")
     print(f"[collector] GPU card: {collector.gpu_dev or 'not found'}")
     try:

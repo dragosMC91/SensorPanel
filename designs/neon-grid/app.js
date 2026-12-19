@@ -237,7 +237,7 @@
       const drv = (d.drives || [])[i] || {};
       const row = $("drive" + i);
       if (!row) continue;
-      if (drv.label) setText(row.querySelector(".dname"), drv.label);
+      if (drv.label) setText(row.querySelector(".dname"), drv.label.replace("970 EVO Plus", "970 EVO+"));
       const pctEl = row.querySelector(".dpct"), tEl = row.querySelector(".dtemp");
       if (!pctEl.id) { pctEl.id = `drive${i}-pct`; tEl.id = `drive${i}-temp`; row.querySelector(".dbar").id = `drive${i}-bar`; }
       const sT = ramp(drv.used_pct, RAMP.space), tT = ramp(drv.temp, RAMP.driveTemp);
